@@ -1,17 +1,20 @@
-// Today's News in One Image: the Sunday 6 December 2026 front page, published byte for byte.
-import { copyFileSync, existsSync, mkdirSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { copyFileSync as shipBytes, existsSync as presentCheck, mkdirSync as ensureDir, statSync as measureFile } from "node:fs";
+import { dirname as dirOf, join as joinPath } from "node:path";
+import { fileURLToPath as pathOfUrl } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const artwork = join(here, "entry.png");
+// Publishes the front-page artwork drawn by frontpage_draw.py into the
+// harness output directory, byte for byte.
+const hereDir = dirOf(pathOfUrl(import.meta.url));
+const artFile = joinPath(hereDir, "entry.png");
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-const target = join(outDir, "entry.png");
+const destFile = joinPath(outDir, "entry.png");
 
-if (!existsSync(artwork)) {
-  throw new Error(`entry.png missing beside main.ts: ${artwork}`);
+if (!presentCheck(artFile)) {
+  throw new Error(`entry.png missing beside main.ts: ${artFile}`);
 }
 
-mkdirSync(outDir, { recursive: true });
-copyFileSync(artwork, target);
-console.log(`front page written to ${target} (${statSync(target).size} bytes)`);
+ensureDir(outDir, { recursive: true });
+shipBytes(artFile, destFile);
+
+const { size: byteCount } = measureFile(destFile);
+console.log(`entry.png published to ${destFile} (${byteCount} bytes)`);
